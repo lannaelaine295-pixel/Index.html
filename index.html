@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>RPG Dice Roller</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  background:#0f0f0f;
+  color:white;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.container{
+  width:100%;
+  max-width:850px;
+  background:#171717;
+  border:2px solid #7c3aed;
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 0 25px rgba(124,58,237,0.4);
+}
+
+h1{
+  text-align:center;
+  margin-bottom:25px;
+  color:#c4b5fd;
+}
+
+.controls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.card{
+  background:#101010;
+  padding:15px;
+  border-radius:15px;
+}
+
+.card label{
+  display:block;
+  margin-bottom:10px;
+  color:#c4b5fd;
+}
+
+.card input,
+.card select{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#262626;
+  color:white;
+  font-size:1rem;
+}
+
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:12px;
+  background:#7c3aed;
+  color:white;
+  font-size:1rem;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+button:hover{
+  background:#9f67ff;
+  transform:scale(1.02);
+}
+
+.result-box{
+  margin-top:25px;
+  background:#101010;
+  border-radius:15px;
+  padding:25px;
+  text-align:center;
+}
+
+.result-box h2{
+  color:#c4b5fd;
+  margin-bottom:15px;
+}
+
+.total{
+  font-size:4rem;
+  font-weight:bold;
+  margin-bottom:15px;
+}
+
+.rolls{
+  font-size:1.1rem;
+  color:#d1d5db;
+}
+
+.history{
+  margin-top:25px;
+  background:#101010;
+  border-radius:15px;
+  padding:20px;
+}
+
+.history h3{
+  color:#c4b5fd;
+  margin-bottom:10px;
+}
+
+.history ul{
+  list-style:none;
+  max-height:200px;
+  overflow:auto;
+}
+
+.history li{
+  padding:8px;
+  border-bottom:1px solid #2d2d2d;
+}
+
+.info{
+  margin-top:15px;
+  color:#9ca3af;
+  font-size:0.95rem;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎲 RPG Dice Roller</h1>
+
+<div class="controls">
+
+  <div class="card">
+    <label>Tipo de dado</label>
+
+    <select id="diceType">
+      <option value="20">1D20</option>
+      <option value="30">1D30</option>
+      <option value="50">1D50</option>
+      <option value="100">1D100</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <label>Quantidade de dados</label>
+
+    <input 
+      type="number" 
+      id="diceCount"
+      min="1"
+      max="100"
+      value="1"
+    >
+  </div>
+
+  <div class="card">
+    <label>Atributo / bônus</label>
+
+    <input 
+      type="number" 
+      id="attribute"
+      value="0"
+    >
+  </div>
+
+</div>
+
+<button onclick="rollDice()">
+🎲 Rolar Dados
+</button>
+
+<div class="result-box">
+
+  <h2>Resultado Final</h2>
+
+  <div class="total" id="totalResult">0</div>
+
+  <div class="rolls" id="rollDetails">
+    Nenhuma rolagem ainda
+  </div>
+
+  <div class="info">
+    A cada 5 rolagens, a chance de cair acima de 10 aumenta em 20%.
+  </div>
+
+</div>
+
+<div class="history">
+
+  <h3>📜 Histórico</h3>
+
+  <ul id="historyList"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+let totalRolls = 0;
+
+function random(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function weightedRoll(sides){
+
+  totalRolls++;
+
+  // bônus de chance a cada 5 rolagens
+  let boostLevel = Math.floor(totalRolls / 5);
+
+  // aumenta 20% por nível
+  let boostedChance = Math.min(boostLevel * 0.20, 0.95);
+
+  // chance de cair acima de 10
+  if(sides > 10 && Math.random() < boostedChance){
+
+    return random(11, sides);
+
+  }else{
+
+    return random(1, sides);
+
+  }
+}
+
+function rollDice(){
+
+  const sides = parseInt(
+    document.getElementById("diceType").value
+  );
+
+  const count = parseInt(
+    document.getElementById("diceCount").value
+  );
+
+  const attribute = parseInt(
+    document.getElementById("attribute").value
+  );
+
+  let results = [];
+  let sum = 0;
+
+  for(let i=0;i<count;i++){
+
+    let roll = weightedRoll(sides);
+
+    results.push(roll);
+
+    sum += roll;
+  }
+
+  let finalResult = sum + attribute;
+
+  document.getElementById("totalResult")
+    .textContent = finalResult;
+
+  document.getElementById("rollDetails")
+    .textContent =
+      `Dados: [ ${results.join(" | ")} ] + Atributo (${attribute})`;
+
+  addHistory(
+    `${count}D${sides} → [${results.join(", ")}] + ${attribute} = ${finalResult}`
+  );
+}
+
+function addHistory(text){
+
+  const li = document.createElement("li");
+
+  li.textContent = text;
+
+  document.getElementById("historyList")
+    .prepend(li);
+
+  if(document.getElementById("historyList").children.length > 20){
+
+    document.getElementById("historyList")
+      .removeChild(
+        document.getElementById("historyList").lastChild
+      );
+  }
+}
+
+</script>
+
+</body>
+</html>
